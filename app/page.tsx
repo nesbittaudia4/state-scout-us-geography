@@ -34,7 +34,7 @@ const landmarkQuestions:[string,string,string][]=[
 // Student missions use familiar places and clear map clues. No mission assumes that a child has traveled.
 const gradeThreeLandmarks=landmarkQuestions.filter(x=>x[1]!=='District of Columbia');
 const gradeThreeCapitals=capitalQuestions.filter(([city])=>['Raleigh','Atlanta','Austin','Boston','Denver','Nashville','Phoenix','Sacramento','Honolulu','Columbus','Richmond','Indianapolis'].includes(city));
-const makeCapitalMission=([city,state]:string[])=>({prompt:`${city}: capital of which state?`,answer:state,topic:'State Capitals',hint:`You do not need to have visited ${city}. Use a classroom map or practice what you have learned about capitals.`,fact:`${city} is the capital city of ${state}.`});
+const makeCapitalMission=([city,state]:string[])=>({prompt:`${city}: capital of which state?`,answer:state,topic:'State Capitals',hint:`You do not need to have visited ${city}. Use a classroom map or practice what you have learned about capitals.`,fact:`Capital-city challenge: use a map, your memory, and the answer choices to make your best guess.`});
 const easyMissions=gradeThreeLandmarks.slice(0,10).map(([prompt,answer,hint])=>({prompt,answer,topic:'Famous Places',hint,fact:`Map clue: ${hint}`}));
 const standardMissions=[...gradeThreeLandmarks.map(([prompt,answer,hint])=>({prompt,answer,topic:'Famous Places and National Parks',hint,fact:`Map clue: ${hint}`})),...gradeThreeCapitals.map(makeCapitalMission)];
 const harderMissions=[...standardMissions,...gradeThreeLandmarks.slice(10).map(([prompt,answer,hint])=>({prompt:`Map clue challenge: ${prompt}`,answer,topic:'Map Clue Challenge',hint,fact:`Use the clue, not travel experience: ${hint}`}))];
