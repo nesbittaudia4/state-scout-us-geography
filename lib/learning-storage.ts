@@ -1,0 +1,5 @@
+import {command} from './redis';import type {LearningAttempt} from './geography-learning';
+export const learningKey='state-scout:workshop-attempts:2026-12-19',dedupeKey=learningKey+':by-id';
+const append=`local item=cjson.decode(ARGV[1]) local existing=redis.call('HGET',KEYS[2],item.id) if existing then local row=cjson.decode(existing) if row.student~=item.student or row.questionId~=item.questionId or row.given~=item.given then return '{"conflict":true}' end return existing end local encoded=cjson.encode(item) redis.call('HSET',KEYS[2],item.id,encoded) redis.call('RPUSH',KEYS[1],encoded) return encoded`;
+export async function saveLearning(row:LearningAttempt):Promise<LearningAttempt|{conflict:true}>{const saved=await command(['eval',append,2,learningKey,dedupeKey,JSON.stringify(row)]);return typeof saved.result==='string'?JSON.parse(saved.result):saved.result as LearningAttempt;}
+export async function learningHistory(){const result=await command(['lrange',learningKey,-2000,-1]);if(!Array.isArray(result.result))throw Error('Workshop history could not load.');return result.result.map(s=>typeof s==='string'?JSON.parse(s):s) as LearningAttempt[];}

@@ -1,0 +1,7 @@
+import {NextRequest,NextResponse} from 'next/server';import {saveLearning} from '../../../lib/learning-storage';import {learningRoster} from '../../../lib/learning-roster';import {gradeWorkshop} from '../../../lib/geography-learning';
+export async function POST(request:NextRequest){let input;try{input=await request.json() as {id:string;student:string;questionId:string;given:string};}catch{return NextResponse.json({error:'Invalid answer.'},{status:400});}
+ if(!input||!learningRoster.includes(input.student)||typeof input.id!=='string'||!/^[-a-zA-Z0-9]{12,80}$/.test(input.id)||typeof input.questionId!=='string')return NextResponse.json({error:'Choose your classroom profile and a valid question.'},{status:400});
+ let result;try{result=gradeWorkshop(input.questionId,input.given);}catch{return NextResponse.json({error:'Choose a valid workshop answer.'},{status:400});}
+ const row={id:input.id,student:input.student,questionId:result.question.id,prompt:result.question.prompt,topic:'Workshop: '+result.question.module,given:input.given,answer:result.question.answer,correct:result.correct,when:new Date().toISOString(),difficulty:'Workshop',xp:0};
+ try{const saved=await saveLearning(row);if('conflict' in saved)return NextResponse.json({error:'This answer reference was already used. Keep the original response.'},{status:409});return NextResponse.json({saved:true,attempt:saved},{headers:{'Cache-Control':'no-store'}});}catch{return NextResponse.json({error:'The class record could not save. Your device copy can be synced later.'},{status:503});}
+}
